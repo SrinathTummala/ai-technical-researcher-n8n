@@ -1,0 +1,198 @@
+{
+  "name": "AI Researcher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 11
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3ac5b2b3-6118-4a83-8df7-892554bdc6b6",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Research the top 3 technical breakthroughs in Agentic AI, Generative AI, Data Science, MLOps from the last 24 hours. Use the Tavily search tool to find credible sources. Then, draft a technical LinkedIn post that explains these updates for a Data Science audience.",
+        "options": {
+          "systemMessage": "You are a professional researcher. MANDATORY: Always use the 'Search in Tavily' tool to verify current events. Do not rely on your internal training data for recent breakthroughs. If no results are found for the last 24 hours, automatically expand your search to the last 7 days"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "5e90ad06-ad05-4321-ae67-9aaf3f284c17",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "query": "={{ $fromAI('Query', ``, 'string') }}",
+        "options": {
+          "search_depth": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        480,
+        224
+      ],
+      "id": "cf890bf4-8b09-4ddf-8392-e19cb6d93239",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "*****",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "ai_assistant_openai"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        224
+      ],
+      "id": "5c0ff4f5-56ff-4736-b5f0-b75a4acbff23",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "******",
+        "subject": "=Daily Research Report on  {{ $('Schedule Trigger').item.json['Readable date'] }}",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        0
+      ],
+      "id": "13aa1211-f9ad-49c1-a5be-3de1572bd9b6",
+      "name": "Send a message",
+      "webhookId": "5d618153-72e8-43ea-9542-eed70bf4d075",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "******",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        208
+      ],
+      "id": "8a4f4ed9-b5b2-4256-aa15-1ebf041e24b0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "******",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "143d0036-7c2c-4246-ad25-8fc2e8c982b4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7bd6c0d35d95369f154b2ff6f7b62614d8a4af4cb7a54cee0b2f7eff6e9c562d"
+  },
+  "id": "P4nxA01xK-CkpqAD9zKnV",
+  "tags": []
+}
